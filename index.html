@@ -1,45 +1,110 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>My Serverless Storage</title>
     <style>
-        body { font-family: sans-serif; max-width: 500px; margin: 40px auto; padding: 20px; line-height: 1.6; }
-        input, textarea, button { width: 100%; padding: 10px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px; }
-        button { background: #000; color: #fff; cursor: pointer; }
-        .item { background: #f4f4f4; padding: 10px; margin-top: 10px; border-radius: 4px; border-left: 4px solid #000; }
+        body {
+            font-family: sans-serif;
+            max-width: 500px;
+            margin: 40px auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        input,
+        textarea,
+        button {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #000;
+            color: #fff;
+            cursor: pointer;
+            border: none;
+        }
+
+        button:hover {
+            opacity: 0.8;
+        }
+
+        .item {
+            background: #f4f4f4;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 4px;
+            border-left: 4px solid #000;
+            word-break: break-all;
+        }
     </style>
 </head>
+
 <body>
     <h3>Lưu thông tin mới</h3>
     <input type="text" id="label" placeholder="Nhãn (Label)">
     <textarea id="content" placeholder="Nội dung (Text/JSON/Acc)"></textarea>
-    <button onclick="saveData()">Lưu vào Server</button>
+    <button id="saveBtn" onclick="saveData()">Lưu vào Server</button>
 
     <h3>Danh sách đã lưu</h3>
-    <div id="list">Đang tải...</div>
+    <div id="list">Đang tải dữ liệu...</div>
 
     <script>
         async function saveData() {
+            const btn = document.getElementById('saveBtn');
             const label = document.getElementById('label').value;
             const content = document.getElementById('content').value;
-            await fetch('/api/db', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ label, content })
-            });
-            location.reload();
+
+            if (!label || !content) return alert("Vui lòng nhập đủ!");
+
+            btn.disabled = true;
+            btn.innerText = "Đang lưu...";
+
+            try {
+                const res = await fetch('/api/db', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ label, content })
+                });
+                const result = await res.json();
+                if (result.success) {
+                    alert("Đã lưu thành công!");
+                    location.reload();
+                } else {
+                    alert("Lỗi server: " + result.error);
+                }
+            } catch (err) {
+                alert("Lỗi kết nối: " + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Lưu vào Server";
+            }
         }
 
         async function loadData() {
-            const res = await fetch('/api/db');
-            const data = await res.json();
-            document.getElementById('list').innerHTML = data.map(i => `
-                <div class="item">
-                    <strong>${i.label}</strong>: <div>${i.content}</div>
-                </div>
-            `).join('');
+            try {
+                const res = await fetch('/api/db');
+                const data = await res.json();
+                if (data.error) {
+                    document.getElementById('list').innerHTML = "Lỗi: " + data.error;
+                    return;
+                }
+                document.getElementById('list').innerHTML = data.map(i => `
+                    <div class="item">
+                        <strong>${i.label}</strong>: <div>${i.content}</div>
+                    </div>
+                `).join('') || "Chưa có dữ liệu.";
+            } catch (err) {
+                document.getElementById('list').innerHTML = "Không thể tải dữ liệu.";
+            }
         }
         loadData();
     </script>
 </body>
+
 </html>
