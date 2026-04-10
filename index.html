@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Serverless Storage</title>
+    <style>
+        body { font-family: sans-serif; max-width: 500px; margin: 40px auto; padding: 20px; line-height: 1.6; }
+        input, textarea, button { width: 100%; padding: 10px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px; }
+        button { background: #000; color: #fff; cursor: pointer; }
+        .item { background: #f4f4f4; padding: 10px; margin-top: 10px; border-radius: 4px; border-left: 4px solid #000; }
+    </style>
+</head>
+<body>
+    <h3>Lưu thông tin mới</h3>
+    <input type="text" id="label" placeholder="Nhãn (Label)">
+    <textarea id="content" placeholder="Nội dung (Text/JSON/Acc)"></textarea>
+    <button onclick="saveData()">Lưu vào Server</button>
+
+    <h3>Danh sách đã lưu</h3>
+    <div id="list">Đang tải...</div>
+
+    <script>
+        async function saveData() {
+            const label = document.getElementById('label').value;
+            const content = document.getElementById('content').value;
+            await fetch('/api/db', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ label, content })
+            });
+            location.reload();
+        }
+
+        async function loadData() {
+            const res = await fetch('/api/db');
+            const data = await res.json();
+            document.getElementById('list').innerHTML = data.map(i => `
+                <div class="item">
+                    <strong>${i.label}</strong>: <div>${i.content}</div>
+                </div>
+            `).join('');
+        }
+        loadData();
+    </script>
+</body>
+</html>
