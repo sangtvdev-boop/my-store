@@ -2,8 +2,8 @@ import { createClient } from '@vercel/kv';
 
 export default async function handler(req, res) {
   const kv = createClient({
-    url: process.env.KV_REST_API_URL,
-    token: process.env.KV_REST_API_TOKEN,
+    url: process.env.STORAGE_REST_API_URL,
+    token: process.env.STORAGE_REST_API_TOKEN,
   });
 
   if (req.method === 'POST') {
